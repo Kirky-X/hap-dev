@@ -15,6 +15,7 @@ from typing import Any, Optional
 from qdrant_client import QdrantClient
 from qdrant_client.http import models as qm
 
+from ._shared import _point_id
 from .sidebar_parser import NO_DESCRIPTION
 
 # Payload field holding the doc id (the sha1 hex string). Qdrant point ids must
@@ -35,11 +36,6 @@ PAYLOAD_FIELDS = frozenset({
     "links", "created_at", "updated_at", "content_hash", "embed_model",
     "context",
 })
-
-
-def _point_id(doc_id: str) -> int:
-    """Stable uint64 point id from the first 16 hex chars of the sha1 id."""
-    return int(doc_id[:16], 16)
 
 
 def _embed_text(doc: dict[str, Any]) -> str:

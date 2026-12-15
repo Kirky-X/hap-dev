@@ -18,6 +18,8 @@ from typing import Any, Optional
 
 import httpx
 
+from ._shared import _vec_to_list
+
 OPENAI_PREFIX = "openai://"
 
 
@@ -129,10 +131,3 @@ class Embedder:
         # OpenAI returns data sorted by index; sort to be safe.
         items = sorted(data["data"], key=lambda d: d.get("index", 0))
         return [list(item["embedding"]) for item in items]
-
-
-def _vec_to_list(v: Any) -> list[float]:
-    """Normalize numpy / list / tuple vector to a plain list[float]."""
-    if hasattr(v, "tolist"):
-        v = v.tolist()
-    return [float(x) for x in v]

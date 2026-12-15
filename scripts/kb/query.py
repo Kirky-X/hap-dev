@@ -17,6 +17,7 @@ from __future__ import annotations
 import re
 from typing import Any, Optional
 
+from ._shared import _is_cjk, _minmax
 from .sidebar_parser import NO_DESCRIPTION
 
 # B8: hybrid tokenizer — English words as whole tokens, Chinese as chars.
@@ -30,25 +31,6 @@ from .sidebar_parser import NO_DESCRIPTION
 # ASCII word char class: [A-Za-z0-9_-] (underscore + hyphen join compound tokens
 # like 'errorcode-123' or 'UIAbility_2'). Everything else is a separator.
 _ASCII_WORD_RE = re.compile(r"[A-Za-z0-9_-]+")
-
-
-def _is_cjk(ch: str) -> bool:
-    """True if ch is a CJK ideograph (Han script) or CJK punctuation."""
-    if not ch:
-        return False
-    cp = ord(ch)
-    # CJK Unified Ideographs + extensions A/B/C/D/E/F + CJK punctuation
-    return (
-        0x4E00 <= cp <= 0x9FFF      # CJK Unified Ideographs
-        or 0x3400 <= cp <= 0x4DBF   # CJK Extension A
-        or 0x20000 <= cp <= 0x2A6DF  # CJK Extension B
-        or 0x2A700 <= cp <= 0x2B73F  # CJK Extension C
-        or 0x2B740 <= cp <= 0x2B81F  # CJK Extension D
-        or 0x2B820 <= cp <= 0x2CEAF  # CJK Extension E
-        or 0x2CEB0 <= cp <= 0x2EBEF  # CJK Extension F
-        or 0x3000 <= cp <= 0x303F    # CJK Symbols and Punctuation
-        or 0xFF00 <= cp <= 0xFFEF    # Halfwidth/Fullwidth Forms
-    )
 
 
 def _tokenize(text: str) -> list[str]:
@@ -81,16 +63,6 @@ def _tokenize(text: str) -> list[str]:
         if _is_cjk(ch):
             tokens.append(ch)
     return tokens
-
-
-def _minmax(values: list[float]) -> list[float]:
-    if not values:
-        return []
-    lo, hi = min(values), max(values)
-    if hi - lo < 1e-12:
-        # all equal -> normalize to 1.0 so a tie doesn't zero out the signal
-        return [1.0] * len(values)
-    return [(v - lo) / (hi - lo) for v in values]
 
 
 def _bm25_text(doc: dict[str, Any]) -> str:

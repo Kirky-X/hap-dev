@@ -18,10 +18,10 @@ _extract_related_block/_extract_urls——华为官方推荐 API 替代网页抓
 """
 from __future__ import annotations
 
-import hashlib
 from datetime import datetime, timezone
 from typing import Any
 
+from ._shared import _make_id as _url_to_id
 from .content_fetcher import fetch_content
 from .query import _check_model_compatibility
 from .recommend import get_recommendations
@@ -30,11 +30,6 @@ from .sidebar_parser import NO_DESCRIPTION, _make_content_hash
 
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def _url_to_id(url: str) -> str:
-    """url → doc_id（与 sidebar_parser._make_id 一致：sha1(url)）。"""
-    return hashlib.sha1(url.encode("utf-8")).hexdigest()
 
 
 def _build_new_target_doc(

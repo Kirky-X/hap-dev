@@ -20,6 +20,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ._shared import _make_id
+
 # Exactly four hashes (a fifth '#' would occupy the position where \s is required,
 # so ##### / ###### lines are excluded).
 LINE_RE = re.compile(r"^####\s+[\d.]+\s+\[([^\]]+)\]\(([^)]+)\)")
@@ -43,10 +45,6 @@ NO_DESCRIPTION = "无描述"
 def _now_iso() -> str:
     # ISO8601 with timezone; fromisoformat round-trips cleanly.
     return datetime.now(timezone.utc).isoformat()
-
-
-def _make_id(url: str) -> str:
-    return hashlib.sha1(url.encode("utf-8")).hexdigest()
 
 
 def _make_content_hash(

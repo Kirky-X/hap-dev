@@ -34,6 +34,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from ._shared import _dedupe
 from .indexer import QdrantIndexer
 from .sidebar_parser import NO_DESCRIPTION, _make_content_hash
 
@@ -62,16 +63,6 @@ def _merge_scalar(field: str, a_val: Any, b_val: Any, a_newer: bool) -> Any:
         return a_val  # both empty -> default
     # both non-empty -> newer wins
     return a_val if a_newer else b_val
-
-
-def _dedupe(items: list[str]) -> list[str]:
-    seen: set[str] = set()
-    out: list[str] = []
-    for x in items:
-        if x not in seen:
-            seen.add(x)
-            out.append(x)
-    return out
 
 
 def _merge_two(a: dict[str, Any], b: dict[str, Any]) -> tuple[dict[str, Any], bool]:
