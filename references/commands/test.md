@@ -2,7 +2,7 @@
 
 经 `python3 -m scripts.test.cli` 检测平台、生成 MCP 配置、按平台输出"建议调用的 MCP 工具序列"JSON。**CLI 不直接调 MCP**——MCP server 由 agent 层启动调用，CLI 只生成执行计划。
 
-> 🔴 **CHECKPOINT**：本子命令**不**自动安装 MCP。MCP 由用户手动 `npm i -g @deveco-codegenie/mcp` 安装。agent 检测到未安装时**仅提示**用户安装，不代为执行。
+> 本子命令只输出检查状态、配置示例或执行计划，不安装或启动 MCP。先选择原生 CLI 或已连接的 MCP；只在明确需要 MCP 特有能力时提示配置。
 
 ## 三动作总览
 
@@ -37,15 +37,9 @@ MCP 安装: 是 | 否
 | Windows | 模拟器全功能闭环 | ✅ 可用 |
 | macOS | 模拟器全功能闭环 | ✅ 可用 |
 
-### Step 3：MCP 未安装处理
+### Step 3：区分探针、配置与实测
 
-`MCP 安装: 否` → 提示用户手动执行：
-
-```bash
-npm i -g @deveco-codegenie/mcp
-```
-
-**禁止** agent 自动代为安装。Linux 平台 MCP 即便未装也无需提示（此句指 MCP 模拟器工具层禁用，仅需静态检查；原生 CLI 通道不受此限，见下节）。
+包能被本机离线探针定位，不代表已经在当前客户端注册、连接或能调用全部工具。缺少 MCP 时直接使用下面的 CLI 路径；仅在明确需要 MCP 专有能力时再考虑配置，不自动下载或安装。Linux 的限制针对本技能已有 MCP 计划器，不是对原生模拟器或 hdc 的限制。
 
 ## 无 MCP 降级路径（原生 CLI 通道）
 
@@ -188,7 +182,7 @@ python3 -m scripts.test.cli run \
 
 | 情形 | 处理 |
 | ---- | ---- |
-| MCP 未安装（Win/macOS） | 提示用户手动 `npm i -g @deveco-codegenie/mcp`，agent 不代装；用户拒绝或无法安装时走"无 MCP 降级路径"（Emulator CLI + hdc + hvigorw） |
+| MCP 未安装或未连接 | 直接走原生 CLI；只有用例确实依赖 MCP 专有能力时提示配置 |
 | Linux 试图用模拟器工具 | MCP 模拟器工具显式禁用（`disabled_hint`）；但 26.0.0+ 可走 Emulator CLI 降级通道（`-noWindow`），见 emulator.md |
 | `--ets-files` 缺失 | `check_ets_files` 扫全工程；CLI `warnings` 提示 |
 | `--bundle-name` 缺失 | `start_app` / `verify_ui` 缺参数；CLI `warnings` 提示；从 `AppScope/app.json5` 读出后补回 |

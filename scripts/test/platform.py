@@ -179,7 +179,7 @@ def generate_mcp_config(
 # Linux 的精确禁用提示（契约 test_platform.py 期望逐字相等）。
 _LINUX_DISABLED_HINT = (
     "模拟器测试工具(start_app/UI树/UI操作/hilog/verify_ui)需 Windows/macOS，"
-    "当前 Linux 仅支持静态检查(check_ets_files/build_project)"
+    "当前 Linux 的此 MCP 计划仅静态检查(check_ets_files/build_project)；原生 Emulator CLI 另行验证"
 )
 
 
@@ -209,13 +209,13 @@ def disabled_tools_hint(platform: str) -> str:
 # MCP 安装探针
 # ---------------------------------------------------------------------------
 
-# npx 探针超时（秒）：探针不得长时间挂起 check 动作。
+# 离线 npx 探针超时（秒）：探针不得长时间挂起 check 动作。
 _MCP_PROBE_TIMEOUT = 10
 
 # 探针命令：--no-install 避免触发 npx 联网下载（仅本地已安装时才执行），
 # --version 让包快速返回并退出，避免误启动 MCP server（会等 stdin）。
 # 测试通过 monkeypatch subprocess.run 直接控 returncode，命令本身不影响契约。
-_MCP_PROBE_ARGS: list[str] = ["--no-install", "@deveco-codegenie/mcp", "--version"]
+_MCP_PROBE_ARGS: list[str] = ["--offline", "--no-install", "@deveco-codegenie/mcp", "--version"]
 
 
 def check_mcp_installed() -> bool:

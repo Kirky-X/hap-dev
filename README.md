@@ -45,14 +45,14 @@ npx skills add Kirky-X/hap-dev --agent claude-code -y
 | ---- | ---------- | ---- |
 | Python 依赖 | kb / search / test | `pip install -r requirements.txt`（必需：qdrant-client、rank-bm25、httpx、sentence-transformers、modelscope；可选：flashrank、openai） |
 | Node.js 18+ | create / fix | 无外部 npm 依赖，仅 `node:*` 内置模块 |
-| DevEco MCP（可选） | test 模拟器闭环 | `npm i -g @deveco-codegenie/mcp`，仅 Win/macOS 可用；Linux/MCP 缺失时降级为原生 CLI 通道（Emulator CLI 26.0.0+ 支持 Linux，`-noWindow`） |
+| DevEco MCP（可选） | test 模拟器闭环 | `npm i -g @deveco-codegenie/mcp`，本技能的 MCP 模拟器闭环只路由 Win/macOS；Linux/MCP 缺失时降级为原生 CLI 通道（Emulator CLI 26.0.0+ 支持 Linux，`-noWindow`） |
 
 ## 🚀 快速开始
 
 ```bash
 cd hap-dev/
 
-# 检测平台与 MCP 可用性（Linux 下输出：仅静态检查可用）
+# 检测平台与 MCP 可用性（Linux 下输出：本技能 MCP 计划仅做静态检查，原生 CLI 另行验证）
 python3 -m scripts.test.cli check
 
 # 查询预构建知识库（需先 pip install -r requirements.txt）

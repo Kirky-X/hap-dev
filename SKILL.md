@@ -18,6 +18,12 @@ metadata:
 - **kb**（知识库）— 本地 Qdrant 知识库，9 类 sidebar 文档 + `api-recommend` 推荐文档分类存储，向量嵌入（默认 `paraphrase-multilingual-MiniLM-L12-v2`，ModelScope/云端可切换）+ bm25 关键词索引 + 可选 FlashRank 重排。description 懒填充 + 向量回填 + 双向链接 + context 网页内容缓存。子动作（14 个）：query/build/merge/reindex/update-description/recommend-api/fetch-content/fetch-and-update/update-content/migrate-context/refresh-expired/link-auto/migrate-embed-model/config。解决"**本地能查什么**"。
 - **search**（在线搜索）— 双端点（developer.huawei.com + device.harmonyos.com）多 catalog 路由，HTML→Markdown 清洗。作为 kb description/链接填充的合法通道之一。解决"**网上有什么**"。
 
+## DevEco 工具链入口
+
+api-compat、arktsdoc、codescanner、appanalyzer 和 DevEco CLI 语言服务（LSP / MCP）也在速查文档中。
+
+安装、定位或使用官方命令行工具、SDK 与模拟器前，先读 [工具链安装与验收](references/commands/toolchain-setup.md)。选命令、查入参与判断结果见 [工具用途与命令速查](references/commands/toolchain-use.md)。CLI 自检与安装不依赖 DevEco MCP；区分工具、镜像、实例、构建及运行的验证状态。
+
 ## 子命令路由
 
 **TL;DR 决策树**(快速路由,完整流程见下表):
@@ -123,9 +129,11 @@ cd {SKILL_DIR} && python3 scripts/kb/build_db.py
 
 ## 通用规则
 
-### 前置检查：DevEco MCP 配置（需求#3）
+### 工具选择：原生 CLI、语言服务、MCP 按需启用
 
-> 🔴 **CHECKPOINT**：运行此 skill 时，agent MUST 先检查 `@deveco-codegenie/mcp` 是否已配置完成。检查方式：询问用户或在 `~/.config/claude/claude_desktop_config.json`（或对应 runtime 的 MCP 配置文件）中查找 `deveco-codegenie` 条目。若未配置，需告知用户："检测到 DevEco MCP 未安装，test 子命令的模拟器 MCP 闭环（start_app / UI 树 / verify_ui 自然语言用例 / hilog 采集 / save_ui_screenshot）不可用。可选择：①执行 `npm i -g @deveco-codegenie/mcp` 并在 MCP 配置中注册后使用 MCP 全功能；②直接走原生 CLI 降级通道（hvigorw 构建 + Emulator CLI + hdc，见 references/commands/build.md 与 emulator.md），Linux 26.0.0+ 同样支持模拟器。"
+- 查文档、用知识库、创建工程、阅读日志或原生 CLI 构建，不以 MCP 安装为前置条件。
+- 需要 MCP 特有的 UI 操作、自然语言点验时，检查对应运行时是否已接入和目标工具实际可用。探针只能判断本机包能否离线启动帮助/版本，不能证明 MCP 已配置或连接。
+- 没有 MCP 时先走 [原生命令](references/commands/toolchain-use.md)。不得仅因读到技能就安装新版包、启用语言服务器或修改客户端配置。
 
 ### 开发规则（ArkTS / API / ArkUI 动画）
 
@@ -135,7 +143,7 @@ cd {SKILL_DIR} && python3 scripts/kb/build_db.py
 3. **ArkUI 动画规范**（4 条，`animateTo` / `transform` / `renderGroup` / `opacity`）
 
 ### 平台检测（需求#3）
-test 子命令经 `python3 -m scripts.test.cli check` 检测平台。Linux 仅静态检查；Windows/macOS 启用模拟器全功能。模拟器工具在 Linux 显式禁用并提示用户。
+`python3 -m scripts.test.cli check` 列出此技能的 MCP 计划器支持的平台和工具。Linux MCP 仅静态；Windows/macOS 的 MCP 模拟器能力按实际连接确认。原生 Emulator 不受此限制，支持的 Linux 版本和硬件见 [模拟器指南](references/commands/emulator.md)。
 
 ### config.json 驱动（需求#11）
 `config.json` 记录 embed_model/rerank_model/db_path/endpoints。
@@ -180,7 +188,7 @@ flowchart LR
 | search 端点失效（HTTP 5xx/超时） | 显式报错（非零退出码 + errors 字段），不静默 | 切换另一端点重试；两端口都失败则建议直访官网 |
 | search detail content 为空 | 检查 object_id/catalog 是否匹配；URL 是否过期 | 告知用户并提供原始 url 供手动访问 |
 | ModelScope 模型下载失败（404/超时） | 重试 + 检查模型名拼写（如 `+` 后缀非法） | 提示手动下载或切换 `openai://` 云端模型 |
-| MCP 未安装（test check 报 `MCP 安装: 否`） | 提示 `npm i -g @deveco-codegenie/mcp` + 配置文件注册 | Linux 无需 MCP，仅静态检查可用 |
+| MCP 探针失败或连接未验证 | 先用原生 CLI；只在明确需要 MCP 独有能力时检查运行时配置 | 原生 Emulator 或 hdc 不可用才注明对应运行时用例未验 |
 | fix 症状歧义 | 按 error-fixes → runtime-fix → grammar 顺序 fallback | 询问用户提供更明确症状（错误码/堆栈/截图） |
 | sidebars/ 解析出 0 条文档 | 检查 sidebars/ 目录是否非空 + JSON 格式是否合法 | 向用户索取合法的 `harmonyos-*-sidebar.md` 补充到 sidebars_dir，或经 `search` 子命令从官方文档站重新整理后重跑 build |
 | kb query 报 `embed_model mismatch` | DB 用的模型与当前 config.json `embed_model` 不一致 → 二选一：①改 config.json 回到 DB 模型；②跑 `python3 scripts/kb/build_db.py` 用新模型全量重建 | 同维度不同模型向量空间不兼容，禁止仅改 embed_dim 蒙混 |
@@ -191,12 +199,12 @@ flowchart LR
 | `recommend-api` 调 API 不可达（HTTP 5xx/超时） | `get_recommendations` raise ValueError（fail-loud，不静默返回空列表）→ 检查网络/DNS，重试一次 | 仍失败则该 source doc 暂不建链，记录到 stderr 跳过，继续处理其他 doc |
 | `fetch-content` url 抓取失败（catalog 不支持/URL 失效） | `fetch_content` raise ValueError → `recommend-api`（内部 `update_links`）catch 后跳过该推荐，原因输出到 stderr（Rule 12：跳过原因显式输出，不静默吞掉） | 多个推荐都失败则该 source doc 链接稀疏，agent 后续可手动 `update-content` 补 context |
 
-> 🔴 **CHECKPOINT**：fix 子命令的 runtime-fix 轨道执行 `hdc` 命令(faultlog/hilog 采集)前 MUST 确认目标设备序列号正确。`hdc -t <serial> shell ...` 误操作可能影响生产设备。Linux 平台 hdc 工具不可用,自动降级为日志文件解析模式。
+> 🔴 **CHECKPOINT**：fix 子命令的 runtime-fix 轨道执行 `hdc` 命令(faultlog/hilog 采集)前 MUST 确认目标设备序列号正确。`hdc -t <serial> shell ...` 误操作可能影响生产设备。Linux 也可以使用已安装且支持目标设备的 hdc；只有命令、设备或调试授权不可用时，才改用已取得的日志文件。
 
 ## 禁止事项（反例黑名单）
 
 1. **禁止硬编码模型名/路径** — embed_model/rerank_model/db_path 全部从 config.json 读，禁止脚本内硬编码。
-2. **禁止跨子命令直连** — create 产出的工程不经 fix/test 验证不算完成；kb 的 description 回填不调 search detail 算违规。
+2. **不要为了完成路由硬跑其他命令** — 创建工程需要验证。无错误不必调用 fix；资料检索与回填是不同操作，按用户授权处理。
 3. **禁止简化实现** — 双向链接必须真正双向写入；description 回填必须重算向量；合并必须字段级 update_at 比较。
 4. **禁止静默吞错** — 所有脚本错误显式上报（非零退出码/errors 字段/异常），不藏默认值背后。
 5. **禁止跨模型向量空间混用** — 同维度不同 embed_model 的向量空间不兼容（如 384 维 paraphrase-multilingual-MiniLM-L12-v2 vs all-MiniLM-L6-v2 余弦相似度无意义）。query/merge/reindex 入口 MUST 校验 embed_model 一致；mismatch 时 fail-loud，禁止"维度相同就放过"。新库 MUST 跑 `migrate-embed-model` 回填 embed_model 字段；老库迁移完成后 MUST 跑 `link-auto` 建立默认双向链接。

@@ -25,6 +25,8 @@ Emulator -help -create                     # 单命令详解（26.0.0+）
 
 ## 镜像与生命周期
 
+先检查[工具链安装与版本](toolchain-setup.md)。不同版本的实例目录参数有差异，执行前看 `Emulator -help -start`；Mac ARM64 26.0.1.450 的本机帮助实际列出 `-instancePath`；其他版本可能使用 `-path`，以实际帮助为准。删除实例、卸载镜像或接受许可证都是独立操作，不与启动或检查混跑。
+
 ```bash
 # 镜像（6.1.0 Beta1+）
 Emulator -imageList -deviceType phone [-downloaded true] [-http_proxy {协议://user:pass@host:port}]

@@ -249,3 +249,10 @@ python3 -m scripts.kb.cli config
 ### config 流程
 - [ ] `embed_model` / `rerank_model` / `db_path` / `endpoints` 全部从 `config.json` 读
 - [ ] 切换 `embed_model` 后已同步改 `embed_dim` 并 `reindex --force`
+
+## 缺依赖时怎么继续
+
+1. 用同一个 Python 查看路径、版本和模块是否可导入：`python3 -V`、`python3 -m pip show qdrant-client rank-bm25 httpx`。Qdrant 项目依赖名是 qdrant-client，Python 导入名是 qdrant_client。预构建知识库目录已经存在不等于客户端依赖已安装。
+2. 遇到 ModuleNotFoundError 或缺模型，不自动安装、下载模型或重建/清空数据库。用户只需要查资料时，改走 [在线搜索](search.md)；如果搜索命令也缺依赖，直接查华为官方文档，标明没有使用本地知识库。
+3. 用户明确要求补齐环境时，优先选 Python 3.11（与 CI 一致）的项目专用虚拟环境；只补缺项，不改系统 Python。核心测试依赖是 pytest、qdrant-client、rank-bm25、httpx；真实向量查询和可选重排另按已选模型后端安装依赖。离线 wheel 和联网获取分开，不静默下载，安装前核对来源、版本与磁盘空间。
+4. 补齐后先跑 `python3 -m pytest scripts/kb/tests -q`，再跑 `python3 -m pytest tests scripts -q`。汇报通过、跳过和收集失败各自的数量；通过单测不代表模型、正式语料库或远程服务已实测。只用临时夹具做写入测试。

@@ -45,14 +45,14 @@ Dependencies:
 | ---------- | ------------------- | ------------ |
 | Python dependencies | kb / search / test | `pip install -r requirements.txt` (required: qdrant-client, rank-bm25, httpx, sentence-transformers, modelscope; optional: flashrank, openai) |
 | Node.js 18+ | create / fix | No external npm dependencies; only `node:*` built-in modules |
-| DevEco MCP (optional) | test emulator loop | `npm i -g @deveco-codegenie/mcp`, available only on Win/macOS; on Linux or without MCP, falls back to the native CLI channel (Emulator CLI supports Linux since 26.0.0 with `-noWindow`) |
+| DevEco MCP (optional) | test emulator loop | `npm i -g @deveco-codegenie/mcp`, this skill routes its MCP emulator workflow only on Win/macOS; on Linux or without MCP, falls back to the native CLI channel (Emulator CLI supports Linux since 26.0.0 with `-noWindow`) |
 
 ## 🚀 Quick Start
 
 ```bash
 cd hap-dev/
 
-# 检测平台与 MCP 可用性（Linux 下输出：仅静态检查可用）
+# 检测平台与 MCP 可用性（Linux 下输出：本技能 MCP 计划仅做静态检查，原生 CLI 另行验证）
 python3 -m scripts.test.cli check
 
 # 查询预构建知识库（需先 pip install -r requirements.txt）

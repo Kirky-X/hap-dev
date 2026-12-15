@@ -185,7 +185,7 @@ class TestGenerateMcpConfig:
 
 EXPECTED_LINUX_HINT = (
     "模拟器测试工具(start_app/UI树/UI操作/hilog/verify_ui)需 Windows/macOS，"
-    "当前 Linux 仅支持静态检查(check_ets_files/build_project)"
+    "当前 Linux 的此 MCP 计划仅静态检查(check_ets_files/build_project)；原生 Emulator CLI 另行验证"
 )
 
 
@@ -238,6 +238,7 @@ class TestCheckMcpInstalled:
         )
 
         def fake_run(cmd: list[str], **kwargs: Any) -> _FakeCompleted:
+            assert "--offline" in cmd and "--no-install" in cmd
             return _FakeCompleted(0, stdout="1.0.0\n")
 
         monkeypatch.setattr(subprocess, "run", fake_run)

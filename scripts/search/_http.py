@@ -24,13 +24,14 @@ import httpx
 # ---------------------------------------------------------------------------
 
 
-def _load_endpoints() -> dict[str, dict[str, Any]]:
+def _load_endpoints(config_path: Path | None = None) -> dict[str, dict[str, Any]]:
     # scripts/search/_http.py -> parents[2] = hap-dev (project root).
-    config_path = Path(__file__).resolve().parents[2] / "config.json"
+    if config_path is None:
+        config_path = Path(__file__).resolve().parents[2] / "config.json"
     try:
         with open(config_path, "r", encoding="utf-8") as fh:
             cfg = json.load(fh)
-        endpoints = cfg.get("endpoints", {})
+        endpoints = cfg.get("endpoints", {}) if isinstance(cfg, dict) else {}
         if isinstance(endpoints, dict):
             return endpoints
     except (OSError, json.JSONDecodeError):
